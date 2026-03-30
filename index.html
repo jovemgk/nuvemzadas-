@@ -1,0 +1,450 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Nuvem de Letras e Números</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Container principal */
+        .container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background-color: #000;
+            overflow: hidden;
+        }
+
+        /* Linha branca do chão */
+        .ground {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: #fff;
+            box-shadow: 0 0 10px rgba(255,255,255,0.8);
+            z-index: 15;
+        }
+
+        /* Nuvem esfumaçada na parte superior central */
+        .cloud {
+            position: absolute;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 350px;
+            height: 150px;
+            background: radial-gradient(circle at 30% 45%, rgba(255,255,255,1) 0%, rgba(245,245,255,0.95) 40%, rgba(230,230,250,0.85) 70%, rgba(210,210,230,0.7) 100%);
+            border-radius: 200px;
+            filter: blur(3px);
+            box-shadow: 
+                0 0 40px rgba(255,255,255,0.5),
+                inset 0 5px 20px rgba(255,255,255,0.9),
+                inset 0 -5px 10px rgba(0,0,0,0.1);
+            z-index: 10;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        /* Bolhas esfumaçadas da nuvem */
+        .cloud::before,
+        .cloud::after {
+            content: '';
+            position: absolute;
+            background: inherit;
+            border-radius: 50%;
+            filter: blur(3px);
+        }
+
+        .cloud::before {
+            width: 140px;
+            height: 140px;
+            top: -60px;
+            left: 20px;
+            background: radial-gradient(circle at 40% 45%, rgba(255,255,255,1) 0%, rgba(245,245,255,0.9) 50%, rgba(220,220,240,0.7) 100%);
+        }
+
+        .cloud::after {
+            width: 180px;
+            height: 180px;
+            top: -75px;
+            right: 20px;
+            background: radial-gradient(circle at 60% 40%, rgba(255,255,255,1) 0%, rgba(250,250,255,0.9) 50%, rgba(225,225,245,0.7) 100%);
+        }
+
+        /* Bolha extra */
+        .cloud .extra-bubble {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle at 35% 50%, rgba(255,255,255,1) 0%, rgba(240,240,255,0.85) 60%, rgba(215,215,235,0.65) 100%);
+            border-radius: 50%;
+            bottom: -30px;
+            left: 80px;
+            filter: blur(2px);
+        }
+
+        /* Flutuação suave */
+        @keyframes floatCloud {
+            0% { transform: translateX(-50%) translateY(0px); }
+            50% { transform: translateX(-50%) translateY(-6px); }
+            100% { transform: translateX(-50%) translateY(0px); }
+        }
+
+        .cloud {
+            animation: floatCloud 5s ease-in-out infinite;
+        }
+
+        /* Área onde caem os caracteres */
+        .rain-area {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 20;
+            overflow: visible;
+        }
+
+        /* Estilo do caractere que cai - TODOS BRANCOS */
+        .rain-drop {
+            position: absolute;
+            font-family: 'Courier New', 'Fira Code', monospace;
+            font-weight: bold;
+            font-size: 1.4rem;
+            color: #ffffff;
+            text-shadow: 0 0 8px rgba(255,255,255,0.8), 0 0 3px rgba(255,255,255,0.5);
+            pointer-events: none;
+            white-space: pre;
+            z-index: 25;
+            will-change: transform;
+        }
+
+        /* Efeito de respingo */
+        .splash {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: radial-gradient(circle, #fff, #aaa);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: splashFade 0.4s ease-out forwards;
+            z-index: 26;
+        }
+
+        @keyframes splashFade {
+            0% {
+                opacity: 0.9;
+                transform: scale(0.3);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(1.2);
+            }
+        }
+
+        /* Texto informativo */
+        .info {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-family: monospace;
+            font-size: 12px;
+            color: #666;
+            background: transparent;
+            padding: 4px;
+            z-index: 30;
+            pointer-events: none;
+            letter-spacing: 1px;
+        }
+
+        /* Responsivo */
+        @media (max-width: 600px) {
+            .cloud {
+                width: 280px;
+                height: 120px;
+                top: 30px;
+            }
+            .cloud::before {
+                width: 110px;
+                height: 110px;
+                top: -50px;
+                left: 15px;
+            }
+            .cloud::after {
+                width: 140px;
+                height: 140px;
+                top: -60px;
+                right: 15px;
+            }
+            .rain-drop {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Fundo preto -->
+    
+    <!-- Nuvem esfumaçada -->
+    <div class="cloud" id="cloud">
+        <div class="extra-bubble"></div>
+    </div>
+    
+    <!-- Linha branca do chão -->
+    <div class="ground" id="ground"></div>
+    
+    <!-- Área de queda -->
+    <div class="rain-area" id="rainArea"></div>
+    
+    <div class="info">☁️ CLIQUE NA NUVEM PARA MAIS LETRAS E NÚMEROS ☁️</div>
+</div>
+
+<script>
+    (function() {
+        const rainArea = document.getElementById('rainArea');
+        const cloud = document.getElementById('cloud');
+        const ground = document.getElementById('ground');
+        
+        let dropsCount = 0;
+        const MAX_DROPS = 200;
+        let rainInterval;
+        
+        // Conjuntos de caracteres - letras e números
+        const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+        const numbers = '0123456789';
+        
+        // Altura do chão (em pixels relativos à viewport)
+        function getGroundY() {
+            return ground.getBoundingClientRect().top;
+        }
+        
+        // Altura da nuvem (parte inferior)
+        function getCloudBottom() {
+            return cloud.getBoundingClientRect().bottom;
+        }
+        
+        // Obter caractere aleatório (letra ou número)
+        function getRandomChar() {
+            const isNumber = Math.random() < 0.4; // 40% números, 60% letras
+            if (isNumber) {
+                return numbers.charAt(Math.floor(Math.random() * numbers.length));
+            } else {
+                return letters.charAt(Math.floor(Math.random() * letters.length));
+            }
+        }
+        
+        // Criar efeito de respingo
+        function createSplash(x, y) {
+            const splash = document.createElement('div');
+            splash.className = 'splash';
+            splash.style.left = x + 'px';
+            splash.style.top = y + 'px';
+            rainArea.appendChild(splash);
+            
+            setTimeout(() => {
+                if (splash.parentNode) splash.remove();
+            }, 400);
+        }
+        
+        // Criar uma letra/número caindo
+        function createDrop() {
+            if (dropsCount >= MAX_DROPS) return;
+            
+            const cloudRect = cloud.getBoundingClientRect();
+            const groundY = getGroundY();
+            const cloudBottom = cloudRect.bottom;
+            
+            // Se a nuvem não estiver visível ou posições inválidas, aguarda
+            if (!cloudRect.width || !groundY) return;
+            
+            const char = getRandomChar();
+            const drop = document.createElement('div');
+            drop.className = `rain-drop`;
+            drop.textContent = char;
+            
+            // Posição horizontal: dentro da largura da nuvem
+            const cloudLeft = cloudRect.left;
+            const cloudRight = cloudRect.right;
+            const randomX = cloudLeft + (Math.random() * (cloudRight - cloudLeft));
+            
+            // Posição inicial: parte inferior da nuvem
+            const startY = cloudBottom - 5;
+            
+            // Define posição inicial absoluta
+            drop.style.position = 'fixed';
+            drop.style.left = randomX + 'px';
+            drop.style.top = startY + 'px';
+            
+            // Duração da queda (entre 1.2 e 2.5 segundos)
+            const duration = 1.2 + Math.random() * 1.3;
+            
+            // Distância a percorrer até o chão
+            const distance = groundY - startY;
+            
+            // Tamanho aleatório
+            const size = 1.0 + Math.random() * 0.8;
+            drop.style.fontSize = size + 'rem';
+            
+            // Desvio horizontal aleatório
+            const horizontalDrift = (Math.random() - 0.5) * 60;
+            
+            // Rotação inicial
+            const startRotate = Math.random() * 360;
+            drop.style.transform = `rotate(${startRotate}deg)`;
+            
+            rainArea.appendChild(drop);
+            dropsCount++;
+            
+            // Animar com requestAnimationFrame para controle preciso
+            const startTime = performance.now();
+            const startLeft = randomX;
+            const startTop = startY;
+            
+            function animate(currentTime) {
+                const elapsed = (currentTime - startTime) / 1000;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                // Easing ease-in (acelera no final)
+                const easeProgress = progress * progress;
+                
+                // Nova posição
+                const newTop = startTop + (distance * easeProgress);
+                const newLeft = startLeft + (horizontalDrift * easeProgress);
+                
+                drop.style.top = newTop + 'px';
+                drop.style.left = newLeft + 'px';
+                
+                // Rotação contínua
+                const rotation = startRotate + (progress * 360);
+                drop.style.transform = `rotate(${rotation}deg)`;
+                
+                // Opacidade diminui um pouco no final
+                if (progress > 0.7) {
+                    drop.style.opacity = 1 - (progress - 0.7) / 0.3;
+                }
+                
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    // Chegou ao chão
+                    const finalX = newLeft;
+                    const finalY = groundY;
+                    
+                    // Criar respingo
+                    createSplash(finalX, finalY - 4);
+                    
+                    // Remover elemento
+                    if (drop.parentNode) drop.remove();
+                    dropsCount--;
+                }
+            }
+            
+            requestAnimationFrame(animate);
+        }
+        
+        // Chuva contínua
+        function startRain() {
+            if (rainInterval) clearInterval(rainInterval);
+            
+            rainInterval = setInterval(() => {
+                if (dropsCount < MAX_DROPS) {
+                    // Cria entre 1 e 3 gotas por vez
+                    const dropsToCreate = Math.random() > 0.6 ? 2 : 1;
+                    for (let i = 0; i < dropsToCreate; i++) {
+                        if (dropsCount < MAX_DROPS) {
+                            setTimeout(() => createDrop(), i * 30);
+                        }
+                    }
+                }
+            }, 80);
+        }
+        
+        // Rajada ao clicar na nuvem
+        function createRainBurst() {
+            const burstCount = 15 + Math.floor(Math.random() * 15);
+            let created = 0;
+            
+            const burstInterval = setInterval(() => {
+                if (created >= burstCount) {
+                    clearInterval(burstInterval);
+                    return;
+                }
+                if (dropsCount < MAX_DROPS + 20) {
+                    createDrop();
+                    created++;
+                } else {
+                    clearInterval(burstInterval);
+                }
+            }, 40);
+            
+            // Efeito visual na nuvem
+            cloud.style.filter = 'brightness(1.3) drop-shadow(0 0 20px rgba(255,255,200,0.9))';
+            cloud.style.transform = 'translateX(-50%) scale(1.02)';
+            setTimeout(() => {
+                cloud.style.filter = '';
+                cloud.style.transform = 'translateX(-50%) scale(1)';
+            }, 250);
+        }
+        
+        // Evento de clique na nuvem
+        cloud.addEventListener('click', (e) => {
+            e.stopPropagation();
+            createRainBurst();
+        });
+        
+        // Garantir que a chuva continue mesmo em abas inativas (taxa reduzida)
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                if (rainInterval) {
+                    clearInterval(rainInterval);
+                    rainInterval = setInterval(() => {
+                        if (dropsCount < MAX_DROPS - 30) {
+                            createDrop();
+                        }
+                    }, 150);
+                }
+            } else {
+                if (rainInterval) clearInterval(rainInterval);
+                startRain();
+            }
+        });
+        
+        // Iniciar a chuva
+        startRain();
+        
+        // Criar algumas gotas iniciais imediatamente
+        setTimeout(() => {
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => createDrop(), i * 100);
+            }
+        }, 200);
+        
+        console.log('☁️ Chuva de letras e números brancos ativa! Clique na nuvem para mais intensidade. 🌧️');
+    })();
+</script>
+</body>
+</html>
+```
